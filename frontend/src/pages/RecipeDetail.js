@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { recipeService, ratingService } from '../services/api';
 
 export const RecipeDetail = () => {
@@ -8,6 +8,7 @@ export const RecipeDetail = () => {
   const [ratings, setRatings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [newRating, setNewRating] = useState({ rating: 5, comment: '' });
+  const [userRatings, setUserRatings] = useState({});
 
   useEffect(() => {
     const fetchData = async () => {
@@ -17,6 +18,13 @@ export const RecipeDetail = () => {
         
         const ratingsData = await ratingService.getRecipeRatings(id);
         setRatings(ratingsData);
+        
+        // Create a map of user's ratings for easy management
+        const userRatingMap = {};
+        ratingsData.forEach(rating => {
+          userRatingMap[rating.id] = rating;
+        });
+        setUserRatings(userRatingMap);
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
@@ -39,6 +47,16 @@ export const RecipeDetail = () => {
     }
   };
 
+  const handleDeleteRating = async (ratingId) => {
+    try {
+      await ratingService.deleteRating(ratingId);
+      const ratingsData = await ratingService.getRecipeRatings(id);
+      setRatings(ratingsData);
+    } catch (error) {
+      console.error('Error deleting rating:', error);
+    }
+  };
+
   if (loading) {
     return <div style={{ textAlign: 'center', padding: '2rem' }}>Loading...</div>;
   }
@@ -47,9 +65,27 @@ export const RecipeDetail = () => {
     return <div style={{ textAlign: 'center', padding: '2rem' }}>Recipe not found</div>;
   }
 
+  const token = localStorage.getItem('token');
+
   return (
     <div style={{ padding: '2rem' }}>
-      <h1>{recipe.title}</h1>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <h1>{recipe.title}</h1>
+        {token && (
+          <Link 
+            to={`/update-recipe/${id}`} 
+            style={{ 
+              padding: '0.5rem 1rem', 
+              backgroundColor: '#28a745', 
+              color: 'white', 
+              textDecoration: 'none', 
+              borderRadius: '4px' 
+            }}
+          >
+            Edit Recipe
+          </Link>
+        )}
+      </div>
       <p><strong>Description:</strong> {recipe.description}</p>
       <p><strong>Cooking Time:</strong> {recipe.cooking_time} minutes</p>
       
@@ -69,15 +105,33 @@ export const RecipeDetail = () => {
           <p>No ratings yet.</p>
         ) : (
           ratings.map(rating => (
-            <div key={rating.id} style={{ border: '1px solid #dee2e6', borderRadius: '4px', padding: '1rem', marginBottom: '1rem' }}>
+            <div key={rating.id} style={{ border: '1px solid #dee2e6', borderRadius: '4px', padding: '1rem', marginBottom: '1rem', position: 'relative' }}>
               <p><strong>Rating:</strong> {rating.rating}/5</p>
               <p>{rating.comment}</p>
+              {token && (
+                <button 
+                  onClick={() => handleDeleteRating(rating.id)}
+                  style={{ 
+                    position: 'absolute', 
+                    top: '0.5rem', 
+                    right: '0.5rem', 
+                    backgroundColor: '#dc3545', 
+                    color: 'white', 
+                    border: 'none', 
+                    borderRadius: '4px', 
+                    padding: '0.25rem 0.5rem',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Delete
+                </button>
+              )}
             </div>
           ))
         )}
       </div>
 
-      {localStorage.getItem('token') && (
+      {token && (
         <div style={{ marginTop: '2rem' }}>
           <h3>Add Your Rating</h3>
           <form onSubmit={handleRatingSubmit}>

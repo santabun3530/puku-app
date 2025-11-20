@@ -1,11 +1,32 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
 export const Navbar = () => {
-  const token = localStorage.getItem('token');
-  
+  const [token, setToken] = useState(localStorage.getItem('token'));
+
+  // Listen for storage changes and authentication state
+  useEffect(() => {
+    const handleStorageChange = () => {
+      setToken(localStorage.getItem('token'));
+    };
+
+    // Listen for storage events (from other tabs/windows)
+    window.addEventListener('storage', handleStorageChange);
+    
+    // Custom event for login/logout within same tab
+    window.addEventListener('authChange', handleStorageChange);
+
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('authChange', handleStorageChange);
+    };
+  }, []);
+
   const handleLogout = () => {
     localStorage.removeItem('token');
+    setToken(null);
+    // Dispatch custom event to notify other components
+    window.dispatchEvent(new Event('authChange'));
     window.location.href = '/';
   };
 

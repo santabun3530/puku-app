@@ -6,6 +6,7 @@ import { Register } from './pages/Register';
 import { RecipeList } from './pages/RecipeList';
 import { RecipeDetail } from './pages/RecipeDetail';
 import { CreateRecipe } from './pages/CreateRecipe';
+import { UpdateRecipe } from './pages/UpdateRecipe';
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/recipes/:id" element={<RecipeDetail />} />
           <Route path="/create-recipe" element={<CreateRecipe />} />
+          <Route path="/update-recipe/:id" element={<UpdateRecipe />} />
         </Routes>
       </div>
     </Router>

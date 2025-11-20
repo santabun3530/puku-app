@@ -22,6 +22,8 @@ export const Login = () => {
     try {
       const response = await authService.login(formData.username, formData.password);
       localStorage.setItem('token', response.access_token);
+      // Dispatch custom event to notify Navbar
+      window.dispatchEvent(new Event('authChange'));
       navigate('/');
     } catch (err) {
       setError('Invalid credentials');
